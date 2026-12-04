@@ -1,6 +1,7 @@
 import { pool } from '../../config/database.js';
 import { cacheService } from '../cache.service.js';
 import { logger } from '../../utils/logger.js';
+import { toCoalesceArg } from '../../utils/toCoalesceArg.js';
 
 export const shopDbService = {
   // Get all products
@@ -125,17 +126,18 @@ export const shopDbService = {
         WHERE id = $12
         RETURNING *`,
         [
-          productData.name_en || null,
-          productData.name_ru || null,
-          productData.name_pl || null,
-          productData.description_en || null,
-          productData.description_ru || null,
-          productData.description_pl || null,
-          productData.price !== undefined ? productData.price : null,
-          productData.currency || null,
-          productData.image_url || null,
-          productData.stock_quantity !== undefined ? productData.stock_quantity : null,
-          productData.is_active !== undefined ? productData.is_active : null,
+          // Empty strings must reach COALESCE (same bug as QIR-314 on projects).
+          toCoalesceArg(productData.name_en),
+          toCoalesceArg(productData.name_ru),
+          toCoalesceArg(productData.name_pl),
+          toCoalesceArg(productData.description_en),
+          toCoalesceArg(productData.description_ru),
+          toCoalesceArg(productData.description_pl),
+          toCoalesceArg(productData.price),
+          toCoalesceArg(productData.currency),
+          toCoalesceArg(productData.image_url),
+          toCoalesceArg(productData.stock_quantity),
+          toCoalesceArg(productData.is_active),
           id
         ]
       );
