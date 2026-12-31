@@ -1,6 +1,7 @@
 import { pool } from '../../config/database.js';
 import { cacheService } from '../cache.service.js';
 import { logger } from '../../utils/logger.js';
+import { toCoalesceArg } from '../../utils/toCoalesceArg.js';
 
 export const trainingDbService = {
   // Get all training
@@ -131,20 +132,21 @@ export const trainingDbService = {
         WHERE id = $15
         RETURNING *`,
         [
-          trainingData.title_en || null,
-          trainingData.title_ru || null,
-          trainingData.title_pl || null,
-          trainingData.description_en || null,
-          trainingData.description_ru || null,
-          trainingData.description_pl || null,
-          trainingData.content_en || null,
-          trainingData.content_ru || null,
-          trainingData.content_pl || null,
-          trainingData.image_url || null,
-          trainingData.duration_en || null,
-          trainingData.duration_ru || null,
-          trainingData.duration_pl || null,
-          trainingData.is_active !== undefined ? trainingData.is_active : null,
+          // Empty strings must reach COALESCE (same bug as QIR-314 on projects).
+          toCoalesceArg(trainingData.title_en),
+          toCoalesceArg(trainingData.title_ru),
+          toCoalesceArg(trainingData.title_pl),
+          toCoalesceArg(trainingData.description_en),
+          toCoalesceArg(trainingData.description_ru),
+          toCoalesceArg(trainingData.description_pl),
+          toCoalesceArg(trainingData.content_en),
+          toCoalesceArg(trainingData.content_ru),
+          toCoalesceArg(trainingData.content_pl),
+          toCoalesceArg(trainingData.image_url),
+          toCoalesceArg(trainingData.duration_en),
+          toCoalesceArg(trainingData.duration_ru),
+          toCoalesceArg(trainingData.duration_pl),
+          toCoalesceArg(trainingData.is_active),
           id
         ]
       );

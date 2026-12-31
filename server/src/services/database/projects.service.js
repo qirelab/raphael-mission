@@ -1,6 +1,7 @@
 import { pool } from '../../config/database.js';
 import { cacheService } from '../cache.service.js';
 import { logger } from '../../utils/logger.js';
+import { toCoalesceArg, toCoalesceJsonArg } from '../../utils/toCoalesceArg.js';
 
 export const projectsDbService = {
   // Get all projects
@@ -188,37 +189,39 @@ export const projectsDbService = {
         WHERE id = $32
         RETURNING *
       `, [
-        projectData.slug || null,
-        projectData.title_en || null,
-        projectData.title_ru || null,
-        projectData.title_pl || null,
-        projectData.description_en || null,
-        projectData.description_ru || null,
-        projectData.description_pl || null,
-        projectData.about_project_en || null,
-        projectData.about_project_ru || null,
-        projectData.about_project_pl || null,
-        projectData.what_we_do_en || null,
-        projectData.what_we_do_ru || null,
-        projectData.what_we_do_pl || null,
-        projectData.impact_title_en || null,
-        projectData.impact_title_ru || null,
-        projectData.impact_title_pl || null,
-        projectData.impact_description_en || null,
-        projectData.impact_description_ru || null,
-        projectData.impact_description_pl || null,
-        projectData.stat1_en || null,
-        projectData.stat1_ru || null,
-        projectData.stat1_pl || null,
-        projectData.stat2_en || null,
-        projectData.stat2_ru || null,
-        projectData.stat2_pl || null,
-        projectData.stat3_en || null,
-        projectData.stat3_ru || null,
-        projectData.stat3_pl || null,
-        projectData.image_url || null,
-        projectData.gallery_images ? JSON.stringify(projectData.gallery_images) : null,
-        projectData.is_active !== undefined ? projectData.is_active : null,
+        // Empty strings must reach COALESCE (QIR-314). `value || null` turned
+        // "" into null and the old column value was kept forever.
+        toCoalesceArg(projectData.slug),
+        toCoalesceArg(projectData.title_en),
+        toCoalesceArg(projectData.title_ru),
+        toCoalesceArg(projectData.title_pl),
+        toCoalesceArg(projectData.description_en),
+        toCoalesceArg(projectData.description_ru),
+        toCoalesceArg(projectData.description_pl),
+        toCoalesceArg(projectData.about_project_en),
+        toCoalesceArg(projectData.about_project_ru),
+        toCoalesceArg(projectData.about_project_pl),
+        toCoalesceArg(projectData.what_we_do_en),
+        toCoalesceArg(projectData.what_we_do_ru),
+        toCoalesceArg(projectData.what_we_do_pl),
+        toCoalesceArg(projectData.impact_title_en),
+        toCoalesceArg(projectData.impact_title_ru),
+        toCoalesceArg(projectData.impact_title_pl),
+        toCoalesceArg(projectData.impact_description_en),
+        toCoalesceArg(projectData.impact_description_ru),
+        toCoalesceArg(projectData.impact_description_pl),
+        toCoalesceArg(projectData.stat1_en),
+        toCoalesceArg(projectData.stat1_ru),
+        toCoalesceArg(projectData.stat1_pl),
+        toCoalesceArg(projectData.stat2_en),
+        toCoalesceArg(projectData.stat2_ru),
+        toCoalesceArg(projectData.stat2_pl),
+        toCoalesceArg(projectData.stat3_en),
+        toCoalesceArg(projectData.stat3_ru),
+        toCoalesceArg(projectData.stat3_pl),
+        toCoalesceArg(projectData.image_url),
+        toCoalesceJsonArg(projectData.gallery_images),
+        toCoalesceArg(projectData.is_active),
         id
       ]);
 

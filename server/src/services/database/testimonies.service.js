@@ -1,6 +1,7 @@
 import { pool } from '../../config/database.js';
 import { cacheService } from '../cache.service.js';
 import { logger } from '../../utils/logger.js';
+import { toCoalesceArg } from '../../utils/toCoalesceArg.js';
 
 export const testimoniesDbService = {
   // Get all testimonies
@@ -132,18 +133,19 @@ export const testimoniesDbService = {
         WHERE id = $13
         RETURNING *`,
         [
-          testimonyData.name || null,
-          testimonyData.name_en || null,
-          testimonyData.name_ru || null,
-          testimonyData.name_pl || null,
-          testimonyData.title_en || null,
-          testimonyData.title_ru || null,
-          testimonyData.title_pl || null,
-          testimonyData.content_en || null,
-          testimonyData.content_ru || null,
-          testimonyData.content_pl || null,
-          testimonyData.image_url || null,
-          testimonyData.is_approved !== undefined ? testimonyData.is_approved : null,
+          // Empty strings must reach COALESCE (same bug as QIR-314 on projects).
+          toCoalesceArg(testimonyData.name),
+          toCoalesceArg(testimonyData.name_en),
+          toCoalesceArg(testimonyData.name_ru),
+          toCoalesceArg(testimonyData.name_pl),
+          toCoalesceArg(testimonyData.title_en),
+          toCoalesceArg(testimonyData.title_ru),
+          toCoalesceArg(testimonyData.title_pl),
+          toCoalesceArg(testimonyData.content_en),
+          toCoalesceArg(testimonyData.content_ru),
+          toCoalesceArg(testimonyData.content_pl),
+          toCoalesceArg(testimonyData.image_url),
+          toCoalesceArg(testimonyData.is_approved),
           id
         ]
       );
